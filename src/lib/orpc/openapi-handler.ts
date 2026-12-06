@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/client";
 import { StandardOpenAPIMatcher } from "@orpc/openapi/standard";
 import { onError } from "@orpc/server";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
+import skillRevision from "@/features/agent-skill/skill-revision.json";
 import { MAX_FILE_SIZE } from "@/features/media/media.schema";
 import {
   bodyLimitOf,
@@ -67,6 +68,14 @@ Post and Post Revision reads take the query parameter \`contentFormat=markdown\`
 ## Media
 
 Upload a file as multipart form data to the Media upload operation; its answer carries the \`/images/{key}\` path to use in Markdown and as a Post's cover. Media that a Post, a Public Content Snapshot or a Post Revision uses cannot be deleted. Replacing a Media file keeps its key and path, so it takes effect at once, without publishing, on every Post that shows it, Published Posts included; the Media's \`fileName\` becomes the uploaded file's name. Deleting unused Media, rebuilding the search index and purging caches act on the whole site.
+
+## Moments
+
+A Moment is a short public post with no title, slug, category, tag, draft or history, like a microblog entry. Posting or saving one is public at once, and it is shown under \`/moments\` and \`/moments/{id}\` on the site origin. Its JSON fields are \`text\` (plain text of at most 1000 characters, possibly several lines; web addresses in it become links) and \`attachments\`, one list of images and videos in display order, mixed in any order: \`{ type: "image", url }\` with a Media path \`/images/{key}\`, \`{ type: "video", url }\` for Bilibili or YouTube, or \`{ type: "video", src, poster?, title?, page? }\` for a Direct Video. At most 50 attachments, of them at most 9 videos. A Moment holds text, attachments or both and is never empty; a stated \`attachments\` replaces the whole list. An image must already be Media: upload the file to the Media upload operation first, then write the path it answers; a path no Media has answers 400. Media a Moment shows cannot be deleted. \`postedAt\` is when it was first posted and edits never change it; \`updatedAt\` is its last write. Saving sends only the changed fields in \`data\`, and \`saveToken\` works as for Posts: read the Moment right before saving, send the \`saveToken\` you read, and on 409 \`EDIT_CONFLICT\` read it again before deciding, never resending the same token. The Admin Moments operations list their exact fields and errors.
+
+## Agent Skill
+
+This blog serves revision ${skillRevision.revision} of the \`flare-stack-blog\` Agent Skill at \`/agent-skill.zip\` on the site origin, a public file. A copy of the Skill that states a lower revision, or none, is older than this blog: tell the human, and when they agree replace the copy with the zip's \`flare-stack-blog\` folder and read it again.
 
 ## Errors
 
